@@ -1,0 +1,102 @@
+﻿using OrderApi.Dtos;
+using OrderApi.Enums;
+using OrderApi.Interface;
+using OrderApi.Models;
+using static OrderApi.Dtos.OrderDto;
+
+namespace OrderApi.Servers
+{
+    public class OrderService : IOrders
+    {
+        private readonly OrderDbContext _db;
+        public OrderService(OrderDbContext db)
+        { 
+         _db = db;
+        }
+        public OrderDto AddOrder(CreateOrderDto dto)
+        {
+            if (dto == null || dto.OrderItem == null || dto.OrderItem.Count == 0)
+            {
+                return new OrderDto
+                {
+                    ErrorStatus = 1,
+                    ErrorMessage = "訂單沒有資料"
+                };
+            }
+            else
+            {
+                bool flag =_db.Customers.Any(c => c.Id == dto.CustomersId);
+                if (flag)
+                {
+                    Order o = new Order();
+                    decimal total = 0;
+                    foreach (var item in dto.OrderItem)
+                    {
+                        int productId = item.ProductId;
+                        var product = _db.Products.Find(productId);
+                        int quantity = item.Quantity;
+                        if (quantity < 1)
+                        {
+                            return new OrderDto
+                            {
+                                ErrorStatus = 1,
+                                ErrorMessage = "數量不可為0"
+                            };
+                        }
+                        if (product == null)
+                        {
+                            return new OrderDto
+                            {
+                                ErrorStatus = 1,
+                                ErrorMessage = "找不到商品"
+                            };
+                        }
+                        else
+                        {
+                            decimal unitPrice = product.Price;
+                            total += unitPrice * quantity;
+
+                            o.OrderDetails.Add(new OrderDetail
+                            {
+                                ProductId = productId,
+                                Quantity = quantity,
+                                UnitPrice = unitPrice
+                            });
+                        }
+                    }
+                    o.CustomerId = dto.CustomersId;
+                    o.OrderDate = DateTime.Now;
+                    o.TotalAmount = total;
+                    o.Status = (byte)OrderStatus.Unpaid;
+                    _db.Orders.Add(o);
+                    _db.SaveChanges();
+                    //var getOrderId = o.Id; //會取得儲存到資料表後的Id
+                    return new OrderDto
+                    {
+                        ErrorStatus = 0,
+                        Id = o.Id,
+                        OrderDate = o.OrderDate,
+                        CustomerId = o.CustomerId,
+                        TotalAmount = o.TotalAmount,
+                        Status = o.Status,
+                        Detail = o.OrderDetails.Select(d => new OrderDetailDto
+                        {
+                            OrderId = d.OrderId,
+                            ProductId = d.ProductId,
+                            Quantity = d.Quantity,
+                            UnitPrice = d.UnitPrice
+                        }).ToList()
+                    };
+                }
+                else 
+                {
+                    return new OrderDto
+                    {
+                        ErrorStatus = 1,
+                        ErrorMessage = "找不到客戶資料"
+                    };
+                }
+            }
+        }
+    }
+}
