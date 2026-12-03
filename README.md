@@ -137,6 +137,6 @@ erDiagram
 - [x] 商品 CRUD 與搜尋
 - [x] 付款 Stored Procedure（含交易、鎖定、錯誤處理）
 - [x] 建立訂單 API
-- [ ] 付款 API（C# 呼叫 Stored Procedure）
+- [x] 付款 API（C# 呼叫 Stored Procedure）
 - [ ] 前端頁面（react）
 - [ ] 月銷售報表 Stored Procedure
