@@ -1,4 +1,5 @@
-﻿using OrderApi.Dtos;
+﻿using Microsoft.EntityFrameworkCore;
+using OrderApi.Dtos;
 using OrderApi.Enums;
 using OrderApi.Interface;
 using OrderApi.Models;
@@ -13,6 +14,7 @@ namespace OrderApi.Servers
         { 
          _db = db;
         }
+
         public OrderDto AddOrder(CreateOrderDto dto)
         {
             if (dto == null || dto.OrderItem == null || dto.OrderItem.Count == 0)
@@ -83,6 +85,7 @@ namespace OrderApi.Servers
                         {
                             OrderId = d.OrderId,
                             ProductId = d.ProductId,
+                            ProductName = d.Product.Name,
                             Quantity = d.Quantity,
                             UnitPrice = d.UnitPrice
                         }).ToList()
@@ -97,6 +100,12 @@ namespace OrderApi.Servers
                     };
                 }
             }
+        }
+
+        public void UspCompleteOrderPayment(int orderId, byte payment)
+        {
+            _db.Database.ExecuteSqlInterpolated(
+                $"EXEC usp_CompleteOrderPayment @OrderId={orderId}, @PaymentMethod={payment}");
         }
     }
 }

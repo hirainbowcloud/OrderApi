@@ -42,7 +42,7 @@ public partial class OrderDbContext : DbContext
 
             entity.Property(e => e.OrderDate).HasDefaultValueSql("(sysdatetime())");
             entity.Property(e => e.PaymentMethod).HasComment("0:現金;1:信用卡");
-            entity.Property(e => e.Status).HasComment("0:待付款;1:已付款");
+            entity.Property(e => e.Status).HasComment("0:待付款;1:已付款;2:已取消");
             entity.Property(e => e.TotalAmount).HasColumnType("decimal(12, 2)");
 
             entity.HasOne(d => d.Customer).WithMany(p => p.Orders)

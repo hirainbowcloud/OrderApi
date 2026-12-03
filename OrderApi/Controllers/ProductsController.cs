@@ -15,14 +15,15 @@ namespace OrderApi.Controllers
         {
             _productsServers = products;
         }
-
-        [HttpGet]
+               
+        [HttpGet("GetAllProduct")]
         public IActionResult GetProduct() 
         {
             return Ok(_productsServers.GetAllProduct());
         }
 
-        [HttpGet("{id}")]
+
+        [HttpGet("GetProductById/{id}")]
         public IActionResult GetById(int id) 
         {
             if(id <= 0)
@@ -46,7 +47,7 @@ namespace OrderApi.Controllers
             return Ok(product);
         }
 
-        [HttpPost]
+        [HttpPost("AddProduct")]
         public IActionResult AddProduct(ProductDto dto)
         { 
             if(dto == null)
@@ -57,7 +58,7 @@ namespace OrderApi.Controllers
             return Ok(product);
         }
 
-        [HttpDelete("{id}")]
+        [HttpDelete("DeleteProduct/{id}")]
         public IActionResult DeleteProduct(int id)
         {
             var product = _productsServers.DeleteProduct(id);
@@ -67,7 +68,7 @@ namespace OrderApi.Controllers
             return Ok(product);
         }
 
-        [HttpPut("{id}")]
+        [HttpPut("UpdateProduct/{id}")]
         public IActionResult UpdateProduct(int id, ProductDto dto) 
         {
             var product = _productsServers.UpdateProduct(id, dto);
