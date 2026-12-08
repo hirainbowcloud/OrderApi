@@ -6,16 +6,16 @@ namespace OrderApi.Interface
 {
     public interface IProducts
     {
-        public List<ProductDto> GetAllProduct();
+        public Task<List<ProductDto>> GetAllProductAsync();
 
-        ProductDto? GetProductById(int id);
+        public Task<ProductDto?> GetProductByIdAsync(int id);
 
-        public List<ProductDto> GetProductName(string Name);
+        public Task<List<ProductDto>> GetProductNameAsync(string Name);
 
-        public ProductDto AddProduct(ProductDto product);
+        public Task<ProductDto> AddProductAsync(ProductDto product);
 
-        public ProductDto? DeleteProduct(int id);
+        public Task<ProductDto?> DeleteProductAsync(int id);
 
-        public ProductDto? UpdateProduct(int id, ProductDto dto);
+        public Task<ProductDto?> UpdateProductAsync(int id, ProductDto dto);
     }
 }

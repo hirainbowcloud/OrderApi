@@ -14,43 +14,43 @@ namespace OrderApi.Servers
             _db = db;
         }       
 
-        public List<ProductDto> GetAllProduct()
+        public async Task<List<ProductDto>> GetAllProductAsync()
         {
-            return _db.Products.Select( p => ProductDto.ToDto(p)).ToList();
+            return await _db.Products.Select( p => ProductDto.ToDto(p)).ToListAsync();
         }
 
-        public ProductDto? GetProductById(int id)
+        public async Task<ProductDto?> GetProductByIdAsync(int id)
         {
-            var findProduct = _db.Products.Find(id);
+            var findProduct = await _db.Products.FindAsync(id);
             return findProduct == null? null : ProductDto.ToDto(findProduct);
 
         }
 
-        public List<ProductDto> GetProductName(string name)
+        public async Task<List<ProductDto>> GetProductNameAsync(string name)
         {
-            var findProductName = _db.Products
+            var findProductName = await _db.Products
                 .Where(p=> p.Name.Contains(name))
                 .OrderBy(p => p.Price)
                 .Select(p => ProductDto.ToDto(p))               
-                .ToList();
+                .ToListAsync();
             return findProductName;
         }
 
-        public ProductDto AddProduct(ProductDto dto)
+        public async Task<ProductDto> AddProductAsync(ProductDto dto)
         {          
             var entity = dto.ToEntity();
             _db.Products.Add(entity);
-            _db.SaveChanges();
+            await _db.SaveChangesAsync();
             return ProductDto.ToDto(entity);
         }
 
-        public ProductDto? DeleteProduct(int id) //測試用，訂單有該產品時不會真的刪除產品
+        public async Task<ProductDto?> DeleteProductAsync(int id) //測試用，訂單有該產品時不會真的刪除產品
         { 
-            var product = _db.Products.Find(id);
+            var product = await _db.Products.FindAsync(id);
             if (product != null)
             {
                 _db.Products.Remove(product);
-                _db.SaveChanges();
+                _db.SaveChangesAsync();
 
                 return ProductDto.ToDto(product);
             }
@@ -60,9 +60,9 @@ namespace OrderApi.Servers
             }            
         }
 
-        public ProductDto? UpdateProduct(int id, ProductDto dto)
+        public async Task<ProductDto?> UpdateProductAsync(int id, ProductDto dto)
         {
-            var product = _db.Products.Find(id);
+            var product = await _db.Products.FindAsync(id);
             if (product != null) 
             {
                 product.Price = dto.Price;

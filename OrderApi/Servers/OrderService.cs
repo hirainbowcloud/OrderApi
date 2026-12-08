@@ -15,7 +15,7 @@ namespace OrderApi.Servers
          _db = db;
         }
 
-        public OrderDto AddOrder(CreateOrderDto dto)
+        public async Task<OrderDto> AddOrderAsync(CreateOrderDto dto)
         {
             if (dto == null || dto.OrderItem == null || dto.OrderItem.Count == 0)
             {
@@ -27,7 +27,7 @@ namespace OrderApi.Servers
             }
             else
             {
-                bool flag =_db.Customers.Any(c => c.Id == dto.CustomersId);
+                bool flag = await _db.Customers.AnyAsync(c => c.Id == dto.CustomersId);
                 if (flag)
                 {
                     Order o = new Order();
@@ -35,7 +35,7 @@ namespace OrderApi.Servers
                     foreach (var item in dto.OrderItem)
                     {
                         int productId = item.ProductId;
-                        var product = _db.Products.Find(productId);
+                        var product = await _db.Products.FindAsync(productId);
                         int quantity = item.Quantity;
                         if (quantity < 1)
                         {
@@ -71,7 +71,7 @@ namespace OrderApi.Servers
                     o.TotalAmount = total;
                     o.Status = (byte)OrderStatus.Unpaid;
                     _db.Orders.Add(o);
-                    _db.SaveChanges();
+                    await _db.SaveChangesAsync();
                     //var getOrderId = o.Id; //會取得儲存到資料表後的Id
                     return new OrderDto
                     {
@@ -102,9 +102,9 @@ namespace OrderApi.Servers
             }
         }
 
-        public void UspCompleteOrderPayment(int orderId, byte payment)
+        public async Task UspCompleteOrderPaymentAsync(int orderId, byte payment)
         {
-            _db.Database.ExecuteSqlInterpolated(
+            await _db.Database.ExecuteSqlInterpolatedAsync(
                 $"EXEC usp_CompleteOrderPayment @OrderId={orderId}, @PaymentMethod={payment}");
         }
     }

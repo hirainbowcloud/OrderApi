@@ -4,8 +4,8 @@ namespace OrderApi.Interface
 {
     public interface IOrders
     {
-        public OrderDto AddOrder(CreateOrderDto created);
+        public Task<OrderDto> AddOrderAsync(CreateOrderDto created);
 
-        public void UspCompleteOrderPayment(int orderId, byte payment);
+        public Task UspCompleteOrderPaymentAsync(int orderId, byte payment);
     }
 }

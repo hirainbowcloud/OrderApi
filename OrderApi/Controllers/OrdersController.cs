@@ -17,11 +17,11 @@ namespace OrderApi.Controllers
             _orders = orders;
         }
         [HttpPost("AddOrder")]
-        public IActionResult AddOrder(CreateOrderDto dto)
+        public async Task<IActionResult> AddOrderAsync(CreateOrderDto dto)
         {
-            var order = _orders.AddOrder(dto);
+            var order = await _orders.AddOrderAsync(dto);
             if(order.ErrorStatus == 1)
-            {
+            {   
                 return BadRequest(order.ErrorMessage);
             }
 
@@ -29,20 +29,20 @@ namespace OrderApi.Controllers
         }
 
         [HttpPost("Payment")]
-        public IActionResult UspCompleteOrderPayment(PayDto dto)
+        public async Task<IActionResult> UspCompleteOrderPaymentAsync(PayDto dto)
         {
             try
             {
-                _orders.UspCompleteOrderPayment(dto.OrderId, dto.PaymentMethod);
-                return Ok();
+                await _orders.UspCompleteOrderPaymentAsync(dto.OrderId, dto.PaymentMethod);
+                return NoContent(); //204
             }
             catch (SqlException ex) when (ex.Number == 50001) 
             {
-                return BadRequest(ex.Message); //找不到該筆訂單，或訂單不是未付款狀態。
+                return BadRequest(ex.Message); //找不到該筆訂單，或訂單不是未付款狀態。404
             }
             catch (SqlException ex) when (ex.Number == 50002) 
             {
-                return BadRequest(ex.Message); //商品庫存不足，無法完成訂單付款
+                return Conflict(ex.Message); //商品庫存不足，無法完成訂單付款。409
             }
             catch (Exception ex)
             {
