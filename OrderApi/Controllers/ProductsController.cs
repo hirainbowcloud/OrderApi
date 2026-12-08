@@ -19,7 +19,7 @@ namespace OrderApi.Controllers
         [HttpGet("GetAllProduct")]
         public IActionResult GetProduct() 
         {
-            return Ok(_productsServers.GetAllProduct());
+            return Ok(_productsServers.GetAllProductAsync());
         }
 
 
@@ -29,7 +29,7 @@ namespace OrderApi.Controllers
             if(id <= 0)
                 return BadRequest();
 
-            var product = _productsServers.GetProductById(id);
+            var product = _productsServers.GetProductByIdAsync(id);
             if(product == null)
                 return NotFound();
 
@@ -42,7 +42,7 @@ namespace OrderApi.Controllers
             if (string.IsNullOrWhiteSpace(name))
                 return BadRequest("請輸入搜尋關鍵字");
 
-            var product = _productsServers.GetProductName(name);
+            var product = _productsServers.GetProductNameAsync(name);
             
             return Ok(product);
         }
@@ -53,7 +53,7 @@ namespace OrderApi.Controllers
             if(dto == null)
                 return BadRequest();
 
-            var product = _productsServers.AddProduct(dto);
+            var product = _productsServers.AddProductAsync(dto);
 
             return Ok(product);
         }
@@ -61,7 +61,7 @@ namespace OrderApi.Controllers
         [HttpDelete("DeleteProduct/{id}")]
         public IActionResult DeleteProduct(int id)
         {
-            var product = _productsServers.DeleteProduct(id);
+            var product = _productsServers.DeleteProductAsync(id);
             if(product == null)
                 return NotFound();
 
@@ -71,7 +71,7 @@ namespace OrderApi.Controllers
         [HttpPut("UpdateProduct/{id}")]
         public IActionResult UpdateProduct(int id, ProductDto dto) 
         {
-            var product = _productsServers.UpdateProduct(id, dto);
+            var product = _productsServers.UpdateProductAsync(id, dto);
 
             if(product == null)
                 return NotFound();

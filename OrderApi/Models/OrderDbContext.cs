@@ -32,8 +32,19 @@ public partial class OrderDbContext : DbContext
         {
             entity.HasKey(e => e.Id).HasName("PK__Customer__3214EC07C2B567D7");
 
+            entity.HasIndex(e => e.Email, "UX_Customer_Email").IsUnique();
+
+            entity.HasIndex(e => e.UserName, "UX_Customers_UserName").IsUnique();
+
+            entity.Property(e => e.Email)
+                .HasMaxLength(60)
+                .IsUnicode(false);
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
             entity.Property(e => e.Name).HasMaxLength(50);
-            entity.Property(e => e.Phone).HasMaxLength(20);
+            entity.Property(e => e.Password)
+                .HasMaxLength(256)
+                .IsUnicode(false);
+            entity.Property(e => e.UserName).HasMaxLength(50);
         });
 
         modelBuilder.Entity<Order>(entity =>

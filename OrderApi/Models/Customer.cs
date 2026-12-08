@@ -9,7 +9,13 @@ public partial class Customer
 
     public string Name { get; set; } = null!;
 
-    public string? Phone { get; set; }
+    public string UserName { get; set; } = null!;
+
+    public string Email { get; set; } = null!;
+
+    public bool IsActive { get; set; }
+
+    public string? Password { get; set; }
 
     public virtual ICollection<Order> Orders { get; set; } = new List<Order>();
 }
