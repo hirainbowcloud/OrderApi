@@ -24,12 +24,12 @@ namespace OrderApi.Controllers
 
 
         [HttpGet("GetProductById/{id}")]
-        public IActionResult GetById(int id) 
+        public async Task<IActionResult> GetByIdAsync(int id) 
         {
             if(id <= 0)
                 return BadRequest();
 
-            var product = _productsServers.GetProductByIdAsync(id);
+            var product = await _productsServers.GetProductByIdAsync(id);
             if(product == null)
                 return NotFound();
 
@@ -37,31 +37,31 @@ namespace OrderApi.Controllers
         }
 
         [HttpGet("search")]
-        public IActionResult GetByName(string? name) 
+        public async Task<IActionResult> GetByNameAsync(string? name) 
         {
             if (string.IsNullOrWhiteSpace(name))
                 return BadRequest("請輸入搜尋關鍵字");
 
-            var product = _productsServers.GetProductNameAsync(name);
+            var product = await _productsServers.GetProductNameAsync(name);
             
             return Ok(product);
         }
 
         [HttpPost("AddProduct")]
-        public IActionResult AddProduct(ProductDto dto)
+        public async Task<IActionResult> AddProductAsync(ProductDto dto)
         { 
             if(dto == null)
                 return BadRequest();
 
-            var product = _productsServers.AddProductAsync(dto);
+            var product = await _productsServers.AddProductAsync(dto);
 
             return Ok(product);
         }
 
         [HttpDelete("DeleteProduct/{id}")]
-        public IActionResult DeleteProduct(int id)
+        public async Task<IActionResult> DeleteProductAsync(int id)
         {
-            var product = _productsServers.DeleteProductAsync(id);
+            var product = await _productsServers.DeleteProductAsync(id);
             if(product == null)
                 return NotFound();
 
@@ -69,9 +69,9 @@ namespace OrderApi.Controllers
         }
 
         [HttpPut("UpdateProduct/{id}")]
-        public IActionResult UpdateProduct(int id, ProductDto dto) 
+        public async Task<IActionResult> UpdateProductAsync(int id, ProductDto dto) 
         {
-            var product = _productsServers.UpdateProductAsync(id, dto);
+            var product = await _productsServers.UpdateProductAsync(id, dto);
 
             if(product == null)
                 return NotFound();
